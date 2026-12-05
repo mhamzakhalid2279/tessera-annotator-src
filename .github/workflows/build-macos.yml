@@ -1,6 +1,10 @@
 # Builds Tessera.app as a .dmg for Apple Silicon and Intel Macs.
-# Runs from the Actions tab (Run workflow) or when a tag like v1.5.0 is pushed;
-# on a tag, the .dmg files are attached to that tag's GitHub Release.
+# Runs from the Actions tab (Run workflow) or when a tag like v1.5.0 is pushed.
+# On a tag, the .dmg files are attached to the release of the same tag in the
+# PUBLIC downloads repo (mhamzakhalid2279/tessera-annotator). That needs a
+# repository secret PUBLIC_RELEASE_TOKEN: a fine-grained token with
+# "Contents: read and write" on that one repo. Without it, the .dmg files are
+# still available as run artifacts.
 # Models are not bundled (same as the Windows installer): they download once
 # from Settings → Models.
 name: build-macos
@@ -11,7 +15,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -22,6 +26,8 @@ jobs:
           - os: macos-15          # Apple Silicon (arm64)
           - os: macos-15-intel    # Intel (x86_64)
     runs-on: ${{ matrix.os }}
+    env:
+      PUBLIC_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}   # step conditions can only see job-level env
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -79,8 +85,8 @@ jobs:
         with:
           name: tessera-${{ matrix.os }}
           path: dist/*.dmg
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Attach to the public release
+        if: startsWith(github.ref, 'refs/tags/') && env.PUBLIC_TOKEN != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" dist/*.dmg --clobber
+          GH_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
+        run: gh release upload "${GITHUB_REF_NAME}" dist/*.dmg --clobber --repo mhamzakhalid2279/tessera-annotator

@@ -27,10 +27,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install torch
-        run: python -m pip install --upgrade pip && pip install torch torchvision
-      - name: Install app requirements
-        run: pip install -r packaging/requirements-app.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ "$(uname -m)" = "x86_64" ]; then
+            # PyTorch's last Intel-Mac release is 2.2; it needs NumPy 1.x and a
+            # transformers release that still accepts that torch
+            pip install "torch==2.2.2" "torchvision==0.17.2" "numpy<2"
+            pip install -r packaging/requirements-app.txt "transformers>=4.45,<4.48" "numpy<2"
+          else
+            pip install torch torchvision
+            pip install -r packaging/requirements-app.txt
+          fi
+      - name: Check the accurate engine runs on this Mac
+        run: |
+          cd tessera
+          TESSERA_HOME="$RUNNER_TEMP/eng-home" python - <<'EOF'
+          import numpy as np, cv2, config
+          from core import models, detect
+          models.fetch(["owlv2"])
+          img = np.full((480, 640, 3), 235, np.uint8)
+          for x in (80, 260, 440):
+              cv2.circle(img, (x, 240), 60, (40, 40, 200), -1)
+          settings = dict(config.DETECT, owl_confidence=0.05)
+          dets = detect._run_owl(img, settings, ["circle"])
+          print("detections:", len(dets))
+          EOF
       - name: Build
         run: bash packaging/build_macos.sh
       - name: Check the app starts its server

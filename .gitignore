@@ -5,6 +5,7 @@ tessera/variants/*
 # model weights are downloaded by the app, not stored in git
 tessera/weights/
 tessera/models/*
+!tessera/models/README.txt
 *.pt
 *.pth
 *.safetensors

@@ -27,18 +27,18 @@ CLIP_B32_URL = ("https://openaipublic.azureedge.net/clip/models/"
                 "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt")
 CATALOG = {
     "world-l": {
-        "name": "YOLO-World L", "role": "Fast engine — any word, about 1 s per image on CPU",
+        "name": "Fast engine", "role": "Any word, about 1 s per image on CPU",
         "files": [("yolov8l-worldv2.pt", f"{GH}/v8.3.0/yolov8l-worldv2.pt", 94_224_632)],
         "needs": ["clip-b32"], "recommended": True,
     },
     "clip-b32": {
-        "name": "CLIP ViT-B/32 text encoder", "role": "Turns your words into queries for YOLO-World",
+        "name": "Fast engine: text encoder", "role": "Turns your words into queries for the fast engine",
         "files": [("clip/ViT-B-32.pt", CLIP_B32_URL, 353_976_522)],
         "recommended": True,
     },
     "owlv2": {
-        "name": "OWLv2 (base, ensemble)",
-        "role": "Accurate engine — unusual objects, aerial views, and find-by-example",
+        "name": "Accurate engine",
+        "role": "Unusual objects, aerial views, and find-by-example",
         "files": [(f"owlv2-base-patch16-ensemble/{f}", f"{HF_OWL}/{f}", size) for f, size in [
             ("config.json", 414), ("preprocessor_config.json", 425),
             ("tokenizer_config.json", 1100), ("special_tokens_map.json", 121),
@@ -47,12 +47,12 @@ CATALOG = {
         "recommended": True,
     },
     "world-x": {
-        "name": "YOLO-World X", "role": "Larger fast engine, used instead of L when present",
+        "name": "Fast engine: large", "role": "Larger fast engine, used instead of the standard one when present",
         "files": [("yolov8x-worldv2.pt", f"{GH}/v8.3.0/yolov8x-worldv2.pt", 146_355_704)],
         "needs": ["clip-b32"],
     },
     "sam2": {
-        "name": "SAM 2.1 small", "role": "Polygon outlines from boxes — sharper than GrabCut",
+        "name": "Outline model", "role": "Pixel-tight polygon outlines from boxes",
         "files": [("sam2.1_s.pt", f"{GH}/v8.4.0/sam2.1_s.pt", 92_319_866)],
         "recommended": True,
     },

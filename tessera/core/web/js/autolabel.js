@@ -240,7 +240,7 @@ const AutoLabel = (() => {
         if (res.unsupported && res.unsupported.length) {
           text += `  This install can only detect the 80 COCO classes, and ` +
                   `${res.unsupported.join(', ')} ${res.unsupported.length === 1 ? 'is' : 'are'} ` +
-                  `not among them — install a YOLO-World checkpoint for open vocabulary.`;
+                  `not among them — install the fast engine from Settings → Models for open vocabulary.`;
         }
         line.textContent = text;
       } catch (err) { line.textContent = err.message; }
@@ -280,8 +280,8 @@ const AutoLabel = (() => {
     vocabNote.style.margin = '-4px 0 16px';
     vocabNote.textContent = caps().vocabulary === 'open'
       ? 'Open vocabulary — any word works, not just a fixed class list.'
-      : 'This install recognises the 80 COCO classes. Install a YOLO-World ' +
-        'checkpoint for arbitrary words.';
+      : 'This install recognises the 80 COCO classes. Install the fast engine ' +
+        'from Settings → Models for arbitrary words.';
     body.appendChild(vocabNote);
 
     let refreshPreview = () => {};
@@ -309,7 +309,7 @@ const AutoLabel = (() => {
         shapeChoice.appendChild(chip);
       });
     g.appendChild(Screens.row('Write them as',
-      caps().outlines === 'sam' ? 'Polygons are traced with SAM 2' : '', shapeChoice));
+      caps().outlines === 'sam' ? 'Polygons are traced by the outline model' : '', shapeChoice));
     g.querySelector('.set-control').classList.add('auto');
 
     /* Engine. Fast reads ~1 image a second and is strong on everyday photos;
@@ -321,9 +321,8 @@ const AutoLabel = (() => {
     let confRow;
     const engineHint = {
       auto: eng.accurate ? 'Uses the accurate engine' : 'Uses the fast engine',
-      fast: `YOLO-World${eng.world_model ? ' (' + eng.world_model.replace(/\.pt$/, '') + ')' : ''}` +
-            ' — about a second per image',
-      accurate: 'OWLv2 — slower, much better on unusual objects and aerial views',
+      fast: 'About a second per image',
+      accurate: 'Slower, much better on unusual objects and aerial views',
       both: 'Runs both and keeps what they agree on — slowest, most thorough',
     };
     const engineLine = el('span', '', engineHint.auto);

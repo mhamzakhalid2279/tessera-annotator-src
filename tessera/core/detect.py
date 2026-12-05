@@ -305,7 +305,7 @@ def _weights(name: str) -> str:
     if config.FROZEN:
         # the packaged app never downloads behind the user's back; Settings →
         # Models is the one place weights come from
-        raise FileNotFoundError(f"{name} is not installed (Settings → Models).")
+        raise FileNotFoundError("A required model is not installed. Open Settings → Models.")
     return name
 
 
@@ -347,7 +347,7 @@ def _ultra_model(name: str, vocabulary=None):
             if not hasattr(model, "set_classes"):
                 raise RuntimeError(
                     f"{name} is not an open-vocabulary checkpoint. Set "
-                    "DETECT['world_model'] to a YOLO-World or YOLOE model.")
+                    "DETECT['world_model'] to an open-vocabulary checkpoint.")
             model.set_classes(list(vocabulary))
         # one vocabulary at a time per checkpoint keeps memory bounded
         for k in [k for k in _ULTRA_CACHE if k[0] == name and k != key]:

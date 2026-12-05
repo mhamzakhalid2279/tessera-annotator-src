@@ -476,7 +476,7 @@ def _refine_grabcut(image, mask, settings, exclude=None, bounds=None):
         cv2.grabCut(image, gc, None, bgd, fgd,
                     int(settings["iterations"]), cv2.GC_INIT_WITH_MASK)
     except cv2.error as exc:
-        raise RefineError(f"GrabCut could not run on this region: {exc}")
+        raise RefineError(f"Colour segmentation could not run on this region: {exc}")
     return (gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)
 
 
@@ -547,7 +547,7 @@ def _refine_sam(image, mask, settings, exclude=None, bounds=None):
             encoder_path = candidate
             break
     if encoder_path is None:
-        raise RefineError("Found a SAM decoder but no matching encoder in models/.")
+        raise RefineError("Found an outline-model decoder but no matching encoder in models/.")
 
     key = (str(encoder_path), str(decoder_path))
     if key not in _SAM_CACHE:

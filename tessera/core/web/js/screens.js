@@ -408,11 +408,11 @@ const Screens = (() => {
           'Hold Shift as you release to keep one stroke exactly as painted',
           toggle(S.settings.refine_brush, v => set({ refine_brush: v }))));
 
-        const labels = { sam: 'SAM model (best, needs a download)',
-                         grabcut: 'GrabCut (very good, needs OpenCV)',
+        const labels = { sam: 'Outline model (best, needs a download)',
+                         grabcut: 'Colour segmentation (very good, needs OpenCV)',
                          colorband: 'Colour band (fast, no dependencies)' };
-        r.appendChild(row('Method', `Installed: ${refine.available.join(', ')}`,
-          picker([['auto', `Best available (${refine.default})`]]
+        r.appendChild(row('Method', `Installed: ${refine.available.map(k => (labels[k] || k).replace(/ \(.*/, '')).join(', ')}`,
+          picker([['auto', `Best available (${(labels[refine.default] || refine.default || '').replace(/ \(.*/, '')})`]]
                    .concat(refine.available.map(k => [k, labels[k] || k])),
                  S.settings.refine_backend || 'auto',
                  v => set({ refine_backend: v }))));
@@ -433,9 +433,10 @@ const Screens = (() => {
                  v => set({ refine_detector: v }))));
 
         if (det.available.length) {
-          r.appendChild(row('Detector', `Installed: ${det.available.join(', ')}`,
+          const detName = k => ({ ultralytics: 'Built-in detector', onnx: 'ONNX model' }[k] || k);
+          r.appendChild(row('Detector', `Installed: ${det.available.map(detName).join(', ')}`,
             picker([['auto', 'Best available']]
-                     .concat(det.available.map(k => [k, k])),
+                     .concat(det.available.map(k => [k, detName(k)])),
                    S.settings.detect_backend || 'auto',
                    v => set({ detect_backend: v }))));
           r.appendChild(row('Detector confidence',
@@ -455,16 +456,12 @@ const Screens = (() => {
           r.appendChild(note(
             'A detector gives the biggest single improvement on objects that sit ' +
             'on their own shadow — measured 0.75 to 0.98 IoU on exactly that case. ' +
-            'Enable it with <code>pip install ultralytics</code>, or drop a YOLO ' +
-            'ONNX file into <code>models/</code>.'));
+            'Install one from Settings → Models.'));
         }
 
         if (!refine.sam_model) {
           r.appendChild(note(
-            'For the strongest results, drop a SAM-family ONNX pair into ' +
-            '<code>models/</code> (for example <code>mobile_sam_encoder.onnx</code> and ' +
-            '<code>mobile_sam_decoder.onnx</code>) and install <code>onnxruntime</code>. ' +
-            'Tessera picks it up on the next start.'));
+            'For the strongest results, install the outline model from Settings → Models.'));
         }
       }
     }

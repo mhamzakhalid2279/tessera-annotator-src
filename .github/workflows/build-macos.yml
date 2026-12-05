@@ -1,0 +1,63 @@
+# Builds Tessera.app as a .dmg for Apple Silicon and Intel Macs.
+# Runs from the Actions tab (Run workflow) or when a tag like v1.5.0 is pushed;
+# on a tag, the .dmg files are attached to that tag's GitHub Release.
+# Models are not bundled (same as the Windows installer): they download once
+# from Settings → Models.
+name: build-macos
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15          # Apple Silicon (arm64)
+          - os: macos-15-intel    # Intel (x86_64)
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install torch
+        run: python -m pip install --upgrade pip && pip install torch torchvision
+      - name: Install app requirements
+        run: pip install -r packaging/requirements-app.txt
+      - name: Build
+        run: bash packaging/build_macos.sh
+      - name: Check the app starts its server
+        run: |
+          python - <<'EOF'
+          import subprocess, time, urllib.request, re, os
+          env = dict(os.environ, TESSERA_HOME=os.path.abspath("ci-home"))
+          p = subprocess.Popen(["dist/Tessera.app/Contents/MacOS/Tessera", "--browser"],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+          url, t0 = None, time.time()
+          while time.time() - t0 < 120 and url is None:
+              line = p.stdout.readline()
+              print(line, end="")
+              m = re.search(r"(http://127\.0\.0\.1:\d+/)", line)
+              url = m.group(1) if m else None
+          assert url, "app did not report its address"
+          html = urllib.request.urlopen(url, timeout=30).read().decode()
+          assert "tessera-token" in html, "page did not load"
+          print("OK:", url)
+          p.kill()
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tessera-${{ matrix.os }}
+          path: dist/*.dmg
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" dist/*.dmg --clobber

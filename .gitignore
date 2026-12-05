@@ -1,0 +1,16 @@
+# user data, keys and assistant variants never leave the machine
+tessera/data/
+tessera/variants/*
+!tessera/variants/.gitkeep
+# model weights are downloaded by the app, not stored in git
+tessera/weights/
+tessera/models/*
+*.pt
+*.pth
+*.safetensors
+# build output
+build/
+dist/
+__pycache__/
+*.pyc
+.venv/

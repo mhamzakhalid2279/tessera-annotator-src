@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="tessera-token" content="{{SESSION_TOKEN}}">
+<meta name="tessera-version" content="{{VERSION}}">
+<title>{{APP_NAME}}</title>
+<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='3' width='8' height='8' rx='1.5' fill='%237B6BF6'/><rect x='13' y='3' width='8' height='8' rx='1.5' fill='%232F3646'/><rect x='3' y='13' width='8' height='8' rx='1.5' fill='%232F3646'/><rect x='13' y='13' width='8' height='8' rx='1.5' fill='%2334D9A4'/></svg>">
+</head>
+<body>
+
+<!-- Icon sprite. Each is a <symbol> carrying its own viewBox, so a 16px or 20px
+     <svg class="ic"> scales the 24px artboard rather than cropping it. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-select" viewBox="0 0 24 24"><path d="M5.5 3.2l5.6 15.6 2.3-6.1 6.1-2.3z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="1.5"/><path d="M4 9.5h16M8 5.5v13" opacity=".35"/></symbol>
+<symbol id="i-rbox" viewBox="0 0 24 24"><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="1.5" transform="rotate(20 12 12)"/></symbol>
+<symbol id="i-polygon" viewBox="0 0 24 24"><path d="M12 4l7.5 4.8-2.8 9.2H7.3L4.5 8.8z"/><circle cx="12" cy="4" r="1.7"/><circle cx="19.5" cy="8.8" r="1.7"/><circle cx="4.5" cy="8.8" r="1.7"/></symbol>
+<symbol id="i-polyline" viewBox="0 0 24 24"><path d="M3.5 18.5l4.8-8.6 5 4.8 7.2-10.2"/><circle cx="8.3" cy="9.9" r="1.7"/><circle cx="13.3" cy="14.7" r="1.7"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="1.4"/></symbol>
+<symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.6" ry="5.4"/></symbol>
+<symbol id="i-point" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.8"/><path d="M12 2.4v3.6M12 18v3.6M2.4 12h3.6M18 12h3.6"/></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24"><path d="M15.6 4.4l4 4L10.2 17.8H6.2v-4z"/><path d="M13.4 6.6l4 4"/></symbol>
+<symbol id="i-erase" viewBox="0 0 24 24"><path d="M7.5 19.5H20"/><path d="M14.4 4.6l5 5-8.4 8.4-5-5z"/><path d="M9.6 19.5L6 15.9"/></symbol>
+<symbol id="i-span" viewBox="0 0 24 24"><path d="M4 5.5h16M4 18.5h13"/><rect x="4" y="9.5" width="11" height="5" rx="1.4"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4.5 9.5h10.8a5.2 5.2 0 010 10.4H8.5"/><path d="M8.5 5.2L4.2 9.5l4.3 4.3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M19.5 9.5H8.7a5.2 5.2 0 000 10.4h6.8"/><path d="M15.5 5.2l4.3 4.3-4.3 4.3"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5z"/><path d="M9 4.5v5h6v-5M8 19.5v-6h8v6"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M4.5 14v6h15v-6"/></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3.5v12"/><path d="M16 11.5l-4 4-4-4"/><path d="M4.5 14v6h15v-6"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v2.7M12 18.7v2.7M21.4 12h-2.7M5.3 12H2.6M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9M18.6 18.6l-1.9-1.9M7.3 7.3L5.4 5.4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2.8l1.9 5.3 5.3 1.9-5.3 1.9L10 17.2l-1.9-5.3L2.8 10l5.3-1.9z"/><path d="M18 14.4l.9 2.7 2.7.9-2.7.9-.9 2.7-.9-2.7-2.7-.9 2.7-.9z"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5L8 12l6.5 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5L16 12l-6.5 7"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9.5V4h5.5M20 9.5V4h-5.5M4 14.5V20h5.5M20 14.5V20h-5.5"/></symbol>
+<symbol id="i-zoomin" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M20 20l-4.4-4.4M10.8 8v5.6M8 10.8h5.6"/></symbol>
+<symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M20 20l-4.4-4.4M8 10.8h5.6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.7 6.2A10 10 0 0112 5.8c6 0 9.5 6.2 9.5 6.2a17.3 17.3 0 01-3.2 3.9"/><path d="M6.4 8.3A16.4 16.4 0 002.5 12S6 18.2 12 18.2c1.4 0 2.7-.3 3.8-.8"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15M9.5 6.8V4h5v2.8M6.6 6.8L7.6 20h8.8l1-13.2"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5.2 5.2L19.5 6.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 012-2h3.6l2 2.6h7.4a2 2 0 012 2V18a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="M4.4 17l4.8-4.8 3.8 3.8 2.9-2.4 4.1 3.4"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5.5 6.6V4.2h13v2.4M12 4.2v15.6M9 19.8h6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.8 11.2a8 8 0 10-2.4 6.4"/><path d="M19.8 5v6.2h-6.2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M8 10.5l4 4 4-4M4.5 19.5h15"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2l8.6 15.3H3.4z"/><path d="M12 10v4M12 16.8v.6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.8" y="10" width="14.4" height="9.6" rx="2.2"/><path d="M8.2 10V7.6a3.8 3.8 0 017.6 0V10"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.4l8.6 4.8-8.6 4.8-8.6-4.8z"/><path d="M3.4 12.8l8.6 4.8 8.6-4.8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M20 20l-4.4-4.4"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.6" y="6" width="18.8" height="12" rx="2.2"/><path d="M6.2 10h.6M9.6 10h.6M13 10h.6M16.4 10h1.4M7.6 14.2h8.8"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8.8 6.2L3.4 12l5.4 5.8M15.2 6.2L20.6 12l-5.4 5.8"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M4.5 19.5L15 9"/><path d="M14 5.2l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path d="M19.4 13.4l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+</defs></svg>
+
+<div id="app" class="app is-loading">
+
+  <!-- ══ command bar ══════════════════════════════════════════════════ -->
+  <header class="topbar">
+    <button class="brand" id="btn-home" title="Projects">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">{{APP_NAME}}</span>
+    </button>
+
+    <div class="bar-group" id="topbar-project" hidden>
+      <button class="chip" id="btn-switch-project" title="Switch project">
+        <svg class="ic"><use href="#i-folder"/></svg>
+        <span id="project-name">No project</span>
+      </button>
+      <div class="meter" id="progress-pill" title="Items with at least one shape">
+        <div class="meter-fill" id="progress-fill"></div>
+        <span class="mono" id="progress-text">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="bar-group" id="topbar-nav" hidden>
+      <button class="icon-btn" id="btn-prev" title="Previous item"><svg class="ic"><use href="#i-left"/></svg></button>
+      <div class="counter">
+        <input id="item-index" type="text" inputmode="numeric" value="0" aria-label="Item number">
+        <span class="counter-total mono" id="item-total">/ 0</span>
+      </div>
+      <button class="icon-btn" id="btn-next" title="Next item"><svg class="ic"><use href="#i-right"/></svg></button>
+    </div>
+
+    <div class="bar-spacer"></div>
+
+    <div class="bar-group" id="topbar-actions" hidden>
+      <button class="icon-btn" id="btn-undo" title="Undo"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" id="btn-redo" title="Redo"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <span class="divider"></span>
+      <button class="icon-btn" id="btn-zoomout" title="Zoom out"><svg class="ic"><use href="#i-zoomout"/></svg></button>
+      <button class="readout" id="btn-fit" title="Fit to screen"><span class="mono" id="zoom-text">100%</span></button>
+      <button class="icon-btn" id="btn-zoomin" title="Zoom in"><svg class="ic"><use href="#i-zoomin"/></svg></button>
+      <span class="divider"></span>
+      <button class="icon-btn" id="btn-visibility" title="Hide annotations"><svg class="ic"><use href="#i-eye"/></svg></button>
+      <button class="icon-btn" id="btn-inspector" title="Hide the side panel"><svg class="ic"><use href="#i-panel"/></svg></button>
+      <span class="divider"></span>
+      <button class="btn" id="btn-autolabel" title="Auto-annotate by class name"><svg class="ic"><use href="#i-wand"/></svg><span>Auto</span></button>
+      <button class="btn" id="btn-import"><svg class="ic"><use href="#i-import"/></svg><span>Import</span></button>
+      <button class="btn btn-solid" id="btn-export"><svg class="ic"><use href="#i-export"/></svg><span>Export</span></button>
+    </div>
+
+    <span class="divider"></span>
+    <button class="icon-btn" id="btn-shortcuts" title="Keyboard shortcuts"><svg class="ic"><use href="#i-keyboard"/></svg></button>
+    <button class="icon-btn" id="btn-settings" title="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+    <button class="btn btn-spark" id="btn-assistant" title="Assistant">
+      <svg class="ic"><use href="#i-spark"/></svg><span>Assistant</span>
+    </button>
+  </header>
+
+  <!-- ══ workbench ════════════════════════════════════════════════════ -->
+  <main class="workbench">
+
+    <nav class="toolrail" id="toolrail" hidden aria-label="Tools"></nav>
+
+    <section class="stage" id="stage">
+      <canvas id="canvas" tabindex="0"></canvas>
+
+      <div class="welcome" id="stage-empty">
+        <div class="welcome-inner">
+          <div class="mosaic" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <h1>Label anything, export anywhere</h1>
+          <p>Point Tessera at a folder of images or text files. Boxes, polygons,
+             circles, brush strokes and text spans live side by side, and leave
+             as YOLO, COCO, masks or a spreadsheet.</p>
+          <button class="btn btn-solid btn-lg" id="btn-open-first">Choose a folder</button>
+          <p class="welcome-fine">Your files are read where they sit. Nothing is copied, moved or altered.</p>
+        </div>
+      </div>
+
+      <div class="text-view" id="text-view" hidden><article class="text-page" id="text-page"></article></div>
+
+      <div class="hint" id="stage-hint" hidden></div>
+      <div class="minimap" id="minimap" hidden><canvas id="minimap-canvas"></canvas></div>
+      <div class="toast" id="toast" hidden></div>
+    </section>
+
+    <aside class="inspector" id="inspector" hidden>
+      <div class="inspector-scroll">
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Classes</h2>
+            <button class="icon-btn sm" id="btn-add-class" title="Add a class"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="class-list" id="class-list"></div>
+          <div class="inline-add" id="class-add" hidden>
+            <input id="class-input" type="text" placeholder="Class name" maxlength="60" autocomplete="off">
+            <button class="btn btn-solid sm" id="class-confirm">Add</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Shapes here</h2>
+            <span class="badge mono" id="shape-count">0</span>
+          </div>
+          <div class="shape-list" id="shape-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Selection</h2></div>
+          <div id="props-body"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>This item</h2></div>
+          <label class="field">
+            <span>Tags</span>
+            <input id="item-tags" type="text" placeholder="blurry, needs review" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Notes</span>
+            <textarea id="item-notes" rows="3" placeholder="Anything the next person should know"></textarea>
+          </label>
+        </section>
+
+      </div>
+    </aside>
+
+    <aside class="assistant" id="assistant" hidden aria-label="Assistant">
+      <header class="assistant-head">
+        <div class="assistant-title">
+          <svg class="ic"><use href="#i-spark"/></svg>
+          <span>Assistant</span>
+          <span class="variant-badge mono" id="variant-badge" hidden></span>
+        </div>
+        <div class="segmented" role="tablist">
+          <button class="seg is-on" data-mode="guide" role="tab">Ask</button>
+          <button class="seg" data-mode="build" role="tab">Build</button>
+        </div>
+        <button class="icon-btn sm" id="assistant-close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="guard">
+        <svg class="ic"><use href="#i-lock"/></svg>
+        <div>
+          <p id="assistant-guard-text">It cannot see your images, annotations or file paths.</p>
+          <button class="link" id="assistant-policy">What it can read</button>
+        </div>
+      </div>
+
+      <div class="assistant-log" id="assistant-log"></div>
+
+      <div class="composer">
+        <textarea id="assistant-input" rows="1" placeholder="Ask how to do something…"></textarea>
+        <button class="btn btn-solid sm" id="assistant-send">Send</button>
+      </div>
+      <p class="composer-foot mono" id="assistant-foot"></p>
+    </aside>
+  </main>
+
+  <!-- ══ filmstrip + status ═══════════════════════════════════════════ -->
+  <footer class="filmstrip" id="filmstrip" hidden>
+    <div class="strip-tools">
+      <button class="icon-btn sm" id="btn-filter" title="Skip items that already have shapes"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="icon-btn sm" id="btn-rescan" title="Rescan the source folder"><svg class="ic"><use href="#i-refresh"/></svg></button>
+    </div>
+    <div class="strip-scroll" id="strip-scroll"></div>
+  </footer>
+
+  <div class="statusbar">
+    <span class="status-cell" id="status-file">—</span>
+    <span class="status-cell mono" id="status-size"></span>
+    <span class="status-cell mono" id="status-cursor"></span>
+    <span class="status-spacer"></span>
+    <button class="job-pill" id="job-pill" hidden>
+      <span class="job-pill-ring"></span>
+      <span id="job-pill-text">Working…</span>
+    </button>
+    <span class="status-cell" id="status-tool"></span>
+    <span class="status-cell" id="status-saved">Ready</span>
+  </div>
+</div>
+
+<div class="tip" id="tip" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="modal-host" id="modal-host" hidden></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/geom.js"></script>
+<script src="/js/state.js"></script>
+<script src="/js/canvas.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/textmode.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/screens.js"></script>
+<script src="/js/autolabel.js"></script>
+<script src="/js/assistant.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Tessera runs on the Python standard library alone.
+# Everything below is optional and unlocks one specific feature.
+
+pillow>=10.0                # TIFF/HEIC images, thumbnails, mask export, COCO RLE
+openpyxl>=3.1               # Excel (.xlsx) export
+cryptography>=42.0          # stronger at-rest encryption for saved API keys
+pillow-heif>=0.16           # iPhone .heic photos (needs pillow)
+
+# Edge snapping — pulls a rough brush stroke onto the real object boundary.
+numpy>=1.24                 # required for any snapping at all
+opencv-python-headless>=4.8 # the GrabCut backend; markedly better than without
+
+# Object detection. Powers both auto-annotation and the detector layer in front
+# of edge snapping, and is the biggest single quality win on objects that sit on
+# their own shadow. Either line works:
+# ultralytics>=8.1           # fetches a small YOLO checkpoint on first use
+# onnxruntime>=1.17          # plus a YOLO ONNX file in models/
+
+# onnxruntime also enables the SAM snapping backend — see models/README.txt.

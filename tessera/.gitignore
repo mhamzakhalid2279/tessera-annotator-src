@@ -1,0 +1,6 @@
+data/
+variants/*
+!variants/.gitkeep
+__pycache__/
+*.pyc
+.venv/

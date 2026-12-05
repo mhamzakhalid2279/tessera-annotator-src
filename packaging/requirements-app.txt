@@ -1,0 +1,14 @@
+# Everything the packaged desktop app ships with.
+# torch / torchvision are installed separately (CPU wheels on Windows, see the build scripts).
+ultralytics>=8.4,<9
+transformers>=4.45
+safetensors
+numpy
+opencv-python-headless
+pillow
+pillow-heif
+openpyxl
+cryptography
+pywebview>=5
+git+https://github.com/ultralytics/CLIP.git
+pyinstaller>=6.10

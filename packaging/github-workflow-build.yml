@@ -1,0 +1,62 @@
+# Copy to .github/workflows/build.yml in the repository root.
+# Builds Windows (installer + portable zip) and macOS (Apple Silicon + Intel .dmg)
+# with the recommended models bundled, so the downloads run fully offline.
+# Run it from the Actions tab (workflow_dispatch) or by pushing a tag like v1.5.0.
+name: build-desktop
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          - os: macos-14        # Apple Silicon
+          - os: macos-13        # Intel
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: tessera3.3      # folder holding tessera/ and packaging/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install torch
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          else
+            pip install torch torchvision
+          fi
+      - name: Install app requirements
+        run: pip install -r packaging/requirements-app.txt
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: tessera3.3/bundle-models
+          key: models-v1
+      - name: Fetch recommended models
+        run: TESSERA_HOME=$PWD/bundle-home python -c "import sys; sys.path.insert(0,'tessera'); import config, shutil; from core import models; models.fetch([k for k,v in models.CATALOG.items() if v.get('recommended')]); shutil.copytree(config.MODELS_DIR, 'bundle-models', dirs_exist_ok=True)"
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          ./packaging/build_windows.ps1 -WithModels bundle-models -Installer
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: bash packaging/build_macos.sh --with-models bundle-models
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tessera-${{ matrix.os }}
+          path: |
+            tessera3.3/dist/*.zip
+            tessera3.3/dist/*.exe
+            tessera3.3/dist/*.dmg

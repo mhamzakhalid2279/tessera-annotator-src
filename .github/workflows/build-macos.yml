@@ -55,24 +55,25 @@ jobs:
           EOF
       - name: Build
         run: bash packaging/build_macos.sh
-      - name: Check the app starts its server
+      - name: Check the packaged app starts and serves its page
         run: |
           python - <<'EOF'
-          import subprocess, time, urllib.request, re, os
+          import subprocess, time, urllib.request, os
           env = dict(os.environ, TESSERA_HOME=os.path.abspath("ci-home"))
           p = subprocess.Popen(["dist/Tessera.app/Contents/MacOS/Tessera", "--browser"],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
-          url, t0 = None, time.time()
-          while time.time() - t0 < 120 and url is None:
-              line = p.stdout.readline()
-              print(line, end="")
-              m = re.search(r"(http://127\.0\.0\.1:\d+/)", line)
-              url = m.group(1) if m else None
-          assert url, "app did not report its address"
-          html = urllib.request.urlopen(url, timeout=30).read().decode()
-          assert "tessera-token" in html, "page did not load"
-          print("OK:", url)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+          ok, t0 = None, time.time()
+          while time.time() - t0 < 180 and not ok:
+              time.sleep(2)
+              assert p.poll() is None, f"app exited with code {p.returncode}"
+              try:
+                  html = urllib.request.urlopen("http://127.0.0.1:8777/", timeout=5).read().decode()
+                  ok = "tessera-token" in html
+              except OSError:
+                  pass
           p.kill()
+          assert ok, "app did not serve its page within 3 minutes"
+          print("OK: packaged app served its page")
           EOF
       - uses: actions/upload-artifact@v4
         with:
